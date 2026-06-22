@@ -47,16 +47,36 @@ export default function Navbar({ onOpenCounselingModal }: NavbarProps) {
   ) => {
     e.preventDefault();
     setMobileMenuOpen(false);
-    const element = document.querySelector(href);
-    if (element) {
-      const offset = 80; // height of navbar
-      const elementPosition = element.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.scrollY - offset;
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: "smooth",
-      });
-    }
+
+    // Run in a small timeout to let mobile menu closing animations initiate and avoid scrolling stutter/interruption
+    setTimeout(() => {
+      if (href === "#" || href === "") {
+        window.scrollTo({
+          top: 0,
+          behavior: "smooth",
+        });
+        return;
+      }
+
+      const id = href.startsWith("#") ? href.slice(1) : href;
+      const element = document.getElementById(id);
+      if (element) {
+        // Calculate navbar height offset dynamically or fallback
+        const navbar = document.getElementById("main-navbar");
+        const offset = navbar ? navbar.offsetHeight : 82;
+        const elementPosition = element.getBoundingClientRect().top;
+        const offsetPosition = elementPosition + window.scrollY - offset;
+
+        try {
+          window.scrollTo({
+            top: offsetPosition,
+            behavior: "smooth",
+          });
+        } catch (err) {
+          window.scrollTo(0, offsetPosition);
+        }
+      }
+    }, 100);
   };
 
   return (
@@ -128,6 +148,7 @@ export default function Navbar({ onOpenCounselingModal }: NavbarProps) {
                   className="w-10 h-10 xl:w-12 xl:h-12 object-contain"
                 />
               </div>
+
               <div className="flex flex-col min-w-0">
                 <span className="font-display text-xs xl:text-sm font-extrabold tracking-widest text-white leading-none whitespace-nowrap">
                   VIVEK EDUCATION CENTRE
